@@ -1,0 +1,236 @@
+{
+  "entities": {
+    "BusinessSettings": {
+      "title": "BusinessSettings",
+      "description": "Business profile, invoice footer, language preference, and auto-increment bill counter.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "businessName": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "phone": { "type": "string" },
+        "address": { "type": "string" },
+        "gstNumber": { "type": "string" },
+        "defaultTerms": { "type": "string" },
+        "lowStockThreshold": { "type": "integer" },
+        "language": { "type": "string", "enum": ["ENGLISH", "MARATHI"] },
+        "billCounter": { "type": "integer" },
+        "receiptCounter": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "businessName", "language", "billCounter", "receiptCounter", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Customer master record for rental billing.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "mobile": { "type": "string" },
+        "address": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "name", "mobile", "address", "createdAt", "updatedAt"]
+    },
+    "Material": {
+      "title": "Material",
+      "description": "Shuttering/construction rental inventory material.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "unit": { "type": "string" },
+        "dailyRate": { "type": "number" },
+        "totalQty": { "type": "integer" },
+        "availableQty": { "type": "integer" },
+        "rentedQty": { "type": "integer" },
+        "damagedQty": { "type": "integer" },
+        "missingQty": { "type": "integer" },
+        "lowStockAlert": { "type": "integer" },
+        "description": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "name", "category", "unit", "dailyRate", "totalQty", "availableQty", "rentedQty", "damagedQty", "missingQty", "lowStockAlert", "createdAt", "updatedAt"]
+    },
+    "Rental": {
+      "title": "Rental",
+      "description": "Multi-item rental bill with historical daily rate snapshots and partial return tracking.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "billNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "customerMobile": { "type": "string" },
+        "startDateIso": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "PARTIAL_RETURN", "COMPLETED"] },
+        "items": { "type": "array", "description": "Bounded list of up to 50 line item maps preserving historical dailyRate." },
+        "otherCharges": { "type": "number" },
+        "otherChargesNote": { "type": "string" },
+        "settledReturnRent": { "type": "number" },
+        "totalDamageCharges": { "type": "number" },
+        "totalPaid": { "type": "number" },
+        "lastReturnDateIso": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "billNumber", "customerId", "customerName", "customerMobile", "startDateIso", "status", "items", "otherCharges", "settledReturnRent", "totalDamageCharges", "totalPaid", "createdAt", "updatedAt"]
+    },
+    "ReturnRecord": {
+      "title": "ReturnRecord",
+      "description": "Immutable record for each partial or full material return transaction.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "rentalId": { "type": "string" },
+        "billNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "returnDateIso": { "type": "string" },
+        "daysCharged": { "type": "integer" },
+        "returnedRentAmount": { "type": "number" },
+        "damageCharges": { "type": "number" },
+        "items": { "type": "array" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "rentalId", "billNumber", "customerId", "customerName", "returnDateIso", "daysCharged", "returnedRentAmount", "damageCharges", "items", "createdAt"]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Immutable payment receipt record with idempotency key to prevent duplicates.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "rentalId": { "type": "string" },
+        "billNumber": { "type": "string" },
+        "customerId": { "type": "string" },
+        "customerName": { "type": "string" },
+        "receiptNumber": { "type": "string" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["CASH", "UPI", "BANK"] },
+        "referenceNo": { "type": "string" },
+        "paymentDateIso": { "type": "string" },
+        "idempotencyKey": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "rentalId", "billNumber", "customerId", "customerName", "receiptNumber", "amount", "method", "paymentDateIso", "idempotencyKey", "createdAt"]
+    },
+    "StockAdjustment": {
+      "title": "StockAdjustment",
+      "description": "Immutable inventory adjustment log.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "materialId": { "type": "string" },
+        "materialName": { "type": "string" },
+        "adjustmentType": { "type": "string", "enum": ["ADD", "REMOVE", "DAMAGE", "MISSING", "REPAIR", "RENT_OUT", "RETURN_IN"] },
+        "quantity": { "type": "integer" },
+        "previousAvailable": { "type": "integer" },
+        "newAvailable": { "type": "integer" },
+        "reason": { "type": "string" },
+        "referenceBillNumber": { "type": "string" },
+        "dateIso": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "materialId", "materialName", "adjustmentType", "quantity", "previousAvailable", "newAvailable", "dateIso", "createdAt"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Business expense entry for profit and loss reports.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "expenseDateIso": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "title", "category", "amount", "expenseDateIso", "createdAt"]
+    },
+    "TransactionLog": {
+      "title": "TransactionLog",
+      "description": "Immutable financial and operational audit trail.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": { "type": "string", "enum": ["RENTAL_CREATED", "PARTIAL_RETURN", "FULL_RETURN", "PAYMENT", "STOCK_ADJUSTMENT", "BILL_MODIFIED", "EXPENSE", "CUSTOMER_ADDED", "MATERIAL_ADDED", "BACKUP"] },
+        "title": { "type": "string" },
+        "details": { "type": "string" },
+        "customerName": { "type": "string" },
+        "billNumber": { "type": "string" },
+        "amount": { "type": "number" },
+        "dateIso": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "type", "title", "details", "amount", "dateIso", "createdAt"]
+    },
+    "CloudBackup": {
+      "title": "CloudBackup",
+      "description": "Cloud backup metadata and optional JSON snapshot (under Firestore 1MB limit).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "label": { "type": "string" },
+        "customerCount": { "type": "integer" },
+        "materialCount": { "type": "integer" },
+        "rentalCount": { "type": "integer" },
+        "paymentCount": { "type": "integer" },
+        "payloadJson": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "label", "customerCount", "materialCount", "rentalCount", "paymentCount", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Owner business profile and counters."
+    },
+    "/users/{userId}/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Customer directory scoped to authenticated owner."
+    },
+    "/users/{userId}/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/Material" },
+      "description": "Rental material inventory scoped to authenticated owner."
+    },
+    "/users/{userId}/rentals/{rentalId}": {
+      "schema": { "$ref": "#/entities/Rental" },
+      "description": "Multi-item rental bills scoped to authenticated owner."
+    },
+    "/users/{userId}/return_records/{returnId}": {
+      "schema": { "$ref": "#/entities/ReturnRecord" },
+      "description": "Immutable partial and full return records."
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Immutable payment receipts."
+    },
+    "/users/{userId}/stock_adjustments/{adjustmentId}": {
+      "schema": { "$ref": "#/entities/StockAdjustment" },
+      "description": "Immutable stock movement audit log."
+    },
+    "/users/{userId}/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/Expense" },
+      "description": "Business expense records."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/TransactionLog" },
+      "description": "Immutable transaction audit log."
+    },
+    "/users/{userId}/backups/{backupId}": {
+      "schema": { "$ref": "#/entities/CloudBackup" },
+      "description": "Cloud backup snapshots."
+    }
+  }
+}

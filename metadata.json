@@ -1,0 +1,6 @@
+{
+  "name": "GM Enterprises",
+  "description": "Construction & shuttering material rental management app with Marathi and English support, partial return billing, payments, stock tracking, PDF invoices, reports, and cloud sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
